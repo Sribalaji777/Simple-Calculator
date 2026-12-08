@@ -51,53 +51,89 @@ Upload to GitHub Pages for free hosting.
 
 Calculator.js
 ```
-
-import React, { useState } from 'react';
-import './Calculator.css';
+import { useState } from "react";
+import "./calculator.css";
 
 function Calculator() {
-  const [input, setInput] = useState('');
-  const [result, setResult] = useState('');
+  const [input, setInput] = useState("");
 
-  const calculate = () => {
-    try {
-      const answer = eval(input);
-      setResult(answer);
-    } catch {
-      setResult('Error');
+  const handleClick = (value) => {
+    if (value === "AC") {
+      setInput("");
+    } 
+    else if (value === "DEL") {
+      setInput(input.slice(0, -1));
+    } 
+    else if (value === "=") {
+      try {
+        if (!/^[0-9+\-*/%.() ]+$/.test(input)) {
+          throw new Error("Invalid");
+        }
+
+        const result = Function(
+          `"use strict"; return (${input})`
+        )();
+
+        setInput(
+          Number.isFinite(result)
+            ? String(Number(result.toFixed(8)))
+            : "Error"
+        );
+      } catch {
+        setInput("Error");
+      }
+    } 
+    else {
+      setInput(input + value);
     }
   };
 
-  const handleClick = (btn) => {
-    if (btn === 'C') {
-      setInput('');
-      setResult('');
-    } else if (btn === '=') {
-      calculate();
-    } else {
-      setInput(input + btn);
-      setResult('');
-    }
-  };
+  const buttons = [
+    "AC", "DEL", "%", "/",
+    "7", "8", "9", "*",
+    "4", "5", "6", "-",
+    "1", "2", "3", "+",
+    "00", "0", ".", "="
+  ];
 
   return (
-    <div className="calculator">
-      <h2>Calculator</h2>
+    <div className="calculator-container">
+      <div className="calculator-box">
 
-      <div className="output">
-        <p>{input || '0'}</p>
-        <h3>{result !== '' ? '= ' + result : ''}</h3>
-      </div>
+        <div className="heading">
+          <h2>NEON CALC</h2>
+          <span>REACT EDITION</span>
+        </div>
 
-      <div className="buttons">
-        {['7', '8', '9', '/',
-          '4', '5', '6', '*',
-          '1', '2', '3', '-',
-          'C', '0', '=', '+'].map((btn) => (
-          <button key={btn} onClick={() => handleClick(btn)}>
-            {btn}
-          </button>
-        ))}
+        <div className="screen">
+          <p>YOUR CALCULATION</p>
+          <h1>{input || "0"}</h1>
+        </div>
+
+        <div className="keypad">
+          {buttons.map((btn) => (
+            <button
+              key={btn}
+              className={
+                btn === "="
+                  ? "equal"
+                  : ["+", "-", "*", "/"].includes(btn)
+                  ? "operator"
+                  : ["AC", "DEL", "%"].includes(btn)
+                  ? "special"
+                  : ""
+              }
+              onClick={() => handleClick(btn)}
+            >
+              {btn === "*" ? "×" : btn === "/" ? "÷" : btn}
+            </button>
+          ))}
+        </div>
+
+        <div className="bottom-text">
+          DESIGNED WITH REACT ⚡
+        </div>
+
       </div>
     </div>
   );
@@ -109,68 +145,140 @@ export default Calculator;
 Calculator.css
 ```
 
-.calculator {
-  width: 250px;
-  margin: 50px auto;
-  padding: 20px;
-  background: #222;
-  border-radius: 10px;
-  text-align: center;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-h2 {
+.calculator-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #080b18, #151b35);
+  padding: 20px;
+}
+
+.calculator-box {
+  width: 360px;
+  padding: 25px;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(15px);
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  margin-bottom: 25px;
+}
+
+.heading h2 {
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+.heading span {
+  color: #00e5ff;
+  font-size: 9px;
+}
+
+.screen {
+  height: 125px;
+  background: #090f20;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.screen p {
+  color: #73839f;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.screen h1 {
+  color: #00e5ff;
+  font-size: 35px;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.keypad button {
+  height: 60px;
+  border: none;
+  border-radius: 13px;
+  background: #222b45;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.keypad button:hover {
+  background: #354463;
+  transform: translateY(-3px);
+}
+
+.keypad button:active {
+  transform: scale(0.92);
+}
+
+.keypad .special {
+  background: #34445d;
+  color: #00e5ff;
+}
+
+.keypad .operator {
+  background: #4936a5;
+}
+
+.keypad .equal {
+  background: linear-gradient(135deg, #00c9a7, #0077ff);
   color: white;
 }
 
-.output {
-  background: white;
-  padding: 10px;
-  margin-bottom: 15px;
-  border-radius: 5px;
-  text-align: right;
-  min-height: 70px;
+.bottom-text {
+  text-align: center;
+  color: #73839f;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top: 22px;
 }
 
-.output p {
-  font-size: 20px;
-  margin: 5px;
+@media (max-width: 400px) {
+  .calculator-box {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .keypad {
+    gap: 8px;
+  }
 }
 
-.output h3 {
-  color: green;
-  margin: 5px;
-}
 
-.buttons {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
 
-button {
-  height: 45px;
-  font-size: 18px;
-  cursor: pointer;
-  background: orange;
-  border: none;
-  border-radius: 5px;
-}
-
-button:hover {
-  background: lightblue;
-}
-
-```
-App.js
-```
-
-import Calculator from './Calculator';
-
-function App() {
-  return <Calculator />;
-}
-
-export default App;
 
 ```
 ## OUTPUT
